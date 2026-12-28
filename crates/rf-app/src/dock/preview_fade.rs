@@ -2,7 +2,7 @@
 //! so the live pictures DWM draws into it go with the cards. One preview window, so one fade at a time: a new one takes over from
 //! where the last one was.
 //!
-//! No fade when Windows' animation effects are off or the dock runs in its performance mode.
+//! No fade when animations are off (Settings → Appearance → Animations) or the dock runs in its performance mode.
 
 use std::sync::atomic::{AtomicU8, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -23,7 +23,7 @@ static RUN: AtomicU64 = AtomicU64::new(0);
 static NOW: AtomicU8 = AtomicU8::new(255);
 
 pub fn wanted(cx: &App) -> bool {
-    !cx.try_global::<Settings>().is_some_and(|s| s.dock_performance) && rf_win::sysparams::client_area_animation()
+    !cx.try_global::<Settings>().is_some_and(|s| s.dock_performance) && crate::settings::animations()
 }
 
 fn set(hwnd: isize, alpha: u8) {
