@@ -354,7 +354,9 @@ impl LeftIsland {
             if let Some(to) = place
                 && let Some(mid) = super::host::middle_island_on(self.mon, cx)
             {
-                mid.update(cx, |m, cx| m.reorder_left_pin(index, to, cx));
+                // (after this update: the middle island tells this one its launchers changed, and an island cannot be updated from
+                // inside its own update; the program ended there on every such drop)
+                cx.defer(move |cx| mid.update(cx, |m, cx| m.reorder_left_pin(index, to, cx)));
             }
             return false;
         }
