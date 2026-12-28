@@ -280,7 +280,16 @@ fn act(out: Output<String>, cx: &mut App) {
             let started = Instant::now();
             // (a window is made, shown and styled from the message loop, not from the hover event that asked)
             cx.spawn(async move |cx| {
+                // (a preview that is open fades out before it becomes the next app's)
+                let open = cx.update(|cx| cx.try_global::<PreviewHost>().filter(|h| h.shown).and_then(|h| h.made.as_ref()).map(|m| m.hwnd).filter(|_| super::preview_fade::wanted(cx)));
+                let dipped = match open {
+                    Some(hwnd) => Some((hwnd, super::preview_fade::dip(hwnd, cx.background_executor().clone()).await)),
+                    None => None,
+                };
                 cx.update(|cx| show_now(key, started, cx));
+                if let Some((hwnd, run)) = dipped {
+                    super::preview_fade::recover(hwnd, run, cx.background_executor().clone()).await;
+                }
             })
             .detach();
         }
@@ -290,6 +299,10 @@ fn act(out: Output<String>, cx: &mut App) {
                 // made here, from the message loop and outside any update, as the panels do. Made inside an update it left "RefCell
                 // already borrowed" errors in the log and the toolkit's idea of the window out of step (seen live).
                 let Some((handle, hwnd)) = cx.update(hide_begin) else { return };
+                let animate = cx.update(|cx| super::preview_fade::wanted(cx));
+                if !super::preview_fade::fade_out(hwnd, animate, cx.background_executor().clone()).await {
+                    return;
+                }
                 geo::hide(hwnd);
                 cx.update(|cx| {
                     let _ = handle.update(cx, |v, window, cx| v.on_hidden(window, cx));
@@ -437,9 +450,11 @@ fn show_now(key: String, started: Instant, cx: &mut App) {
         let windows: Vec<_> = alive.iter().take(count).copied().collect();
         watch_controls(handle, generation, windows, key, alive.len() == 1, cx);
     }
+    let animate = super::preview_fade::wanted(cx);
     // show without activating (never brought to the front: the program in front keeps the keyboard), then glass and pictures
     cx.spawn(async move |cx| {
         rf_win::window::set_dark_mode(hwnd, dark);
+        super::preview_fade::before_show(hwnd, animate);
         geo::show_at(hwnd, rect);
         // (the pointer inside the window, logical px: it may be resting on a card already, and then no hover event comes)
         let pointer = geo::cursor().map(|(x, y)| ((x - rect.left) as f32 / scale, (y - rect.top) as f32 / scale));
@@ -453,6 +468,9 @@ fn show_now(key: String, started: Instant, cx: &mut App) {
             );
             start_looking(generation, cx);
         });
+        if animate {
+            super::preview_fade::fade_in(hwnd, cx.background_executor().clone()).await;
+        }
     })
     .detach();
 }
