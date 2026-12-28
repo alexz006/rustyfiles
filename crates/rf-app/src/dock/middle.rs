@@ -530,6 +530,7 @@ impl MiddleIsland {
     }
 
     fn apply(&mut self, groups: Vec<(String, Vec<Task>)>, foreground: isize, cx: &mut Context<Self>) {
+        let groups = super::ungroup::split(groups);
         // (kept so that a drop can rebuild the island at once, see `commit_drop`)
         self.last_groups.clone_from(&groups);
         let prev_foreground = self.last_foreground;
@@ -573,6 +574,7 @@ impl MiddleIsland {
             }
             items = super::recent_apps::with_recents(items, &skip, cx);
         }
+        super::ungroup::distinct_keys(&mut items);
         // (after the recent apps: their line and their place are found by the places)
         model::task_manager_in_its_place(&mut items, &super::actions::task_manager_file_name());
         // the pinned apps that are not running go to the left island when the setting says so, on every dock (issue 3072: the other

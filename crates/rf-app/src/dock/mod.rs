@@ -107,6 +107,7 @@ mod sysstate;
 mod thin;
 mod task_feed;
 mod tone;
+mod ungroup;
 mod tray_overflow;
 pub(crate) mod tray_feed;
 pub(crate) mod tray_source;

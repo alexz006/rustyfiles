@@ -412,6 +412,7 @@ pub(crate) const PLACEMENT: &[Place] = {
     p("dock_bar_app_theme", Some(DockLook), Child),
     p("dock_window_titles", Some(DockLook), Child),
     p("dock_window_title_size", Some(DockLook), Child),
+    p("dock_separate_windows", Some(DockLook), Child),
     p("dock_backdrop_hide_maximized", Some(DockLook), Child),
     p("dock_magnify", Some(DockLook), Top),
     p("dock_thin_when_maximized", Some(DockLook), Top),
@@ -915,6 +916,8 @@ pub(crate) enum Needs {
     AsShellNoHistory,
     /// The dock runs in separate-islands layout (not One island or Always one bar).
     SeparateIslands,
+    /// The dock is on in the Always one bar style.
+    AlwaysOneBar,
 }
 
 /// Whether rustyfiles is the Windows shell (never on Linux, which has no Dock).
@@ -947,6 +950,7 @@ impl Needs {
             Needs::AsShell => as_shell(),
             Needs::AsShellNoHistory => as_shell() && !s.shell_clip_panel,
             Needs::SeparateIslands => s.dock_enabled && !s.dock_unified && !s.dock_backdrop_always,
+            Needs::AlwaysOneBar => s.dock_enabled && !s.dock_unified && s.dock_backdrop_always,
         }
     }
 
@@ -963,7 +967,7 @@ impl Needs {
             }),
             Needs::Switcher => Some(|s| s.shell_own_switcher = true),
             Needs::TrayHost => Some(|s| s.shell_tray_host = true),
-            Needs::Nothing | Needs::DockOn | Needs::AutoHide | Needs::HyperIsland | Needs::Glass | Needs::StartBeside | Needs::AsShell | Needs::AsShellNoHistory | Needs::SeparateIslands => None,
+            Needs::Nothing | Needs::DockOn | Needs::AutoHide | Needs::HyperIsland | Needs::Glass | Needs::StartBeside | Needs::AsShell | Needs::AsShellNoHistory | Needs::SeparateIslands | Needs::AlwaysOneBar => None,
         }
     }
 
@@ -984,6 +988,7 @@ impl Needs {
             Needs::Switcher => t!("Alt+Tab Windows'unkini açıyor: bu ayar yalnızca “Alt+Tab rustyfiles'ın pencere değiştiricisini açsın” açıkken işe yarar."),
             Needs::TrayHost => t!("Programların tepsi simgeleri Dock'ta değil: bu ayar yalnızca “Programların tepsi simgeleri Dock'ta” açıkken işe yarar."),
             Needs::SeparateIslands => t!("Bu ayar yalnızca ayrı adalar düzeninde geçerlidir; Tek ada veya Her zaman tek çubuk seçiliyken kullanılamaz."),
+            Needs::AlwaysOneBar => t!("Bu ayar yalnızca Her zaman tek çubuk tarzında geçerlidir; Dock tarzından seçilir."),
         }
     }
 }

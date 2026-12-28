@@ -2686,6 +2686,9 @@ pub struct Settings {
     /// The text size of those task buttons' titles, in the dock's own units (12, the size they always had). A user wanted them a
     /// size larger to read them at a glance on a 1440p screen; the button keeps its width, so a larger title shows fewer letters.
     pub dock_window_title_size: u8,
+    /// In the Always one bar style every window stands in the middle island as an item of its own, as on a taskbar that never
+    /// combines its buttons (off: the windows of an app share one icon, as always).
+    pub dock_separate_windows: bool,
     /// The Start panel shows "Önerilenler" (the documents opened most recently) under the pinned apps (on). Off: the section is not
     /// drawn and the pinned grid takes its room.
     pub dock_start_recommended: bool,
@@ -3508,6 +3511,7 @@ impl Default for Settings {
             dock_compact_when_thin: false,
             dock_window_titles: false,
             dock_window_title_size: DOCK_WINDOW_TITLE_SIZE,
+            dock_separate_windows: false,
             dock_start_recommended: true,
             dock_power_skip_confirmation: false,
             dock_start_app_overview: false,
