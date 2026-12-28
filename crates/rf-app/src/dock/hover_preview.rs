@@ -19,8 +19,8 @@
 //! windows that have closed (the x, or the program itself), closes the preview when the dock hides or the monitor changes, and reads the
 //! real pointer: the toolkit's hover events do not report a pointer that leaves a window (Windows sends the window no last move), so
 //! when the pointer is on neither the preview nor the dock's glass the look tells the machine that it left both and the close grace
-//! runs from there. Closed, nothing runs. There is no easing: DWM draws the pictures at full strength, so a fading card would show its
-//! picture first.
+//! runs from there. Closed, nothing runs. The cards themselves are not eased: DWM draws the pictures at full strength, so a fading card
+//! would show its picture first. The whole window fades instead (`preview_fade`), and its pictures with it.
 //!
 //! THE WINDOWS OF THE APP are held as `winops::WinRef` (handle and process), taken when the pointer comes onto the icon: a card is
 //! drawn, activated or closed only while its handle still belongs to the process it was seen in.
